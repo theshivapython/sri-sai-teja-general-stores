@@ -95,6 +95,12 @@ section { margin-top: 36px; min-width: 0; }
 .hero p:not(.eyebrow) { color: var(--muted); margin-bottom: 20px; max-width: 46ch; }
 .shelf { display: flex; align-items: flex-end; justify-content: center; border-bottom: 8px solid #cfe2d6; border-radius: 4px; }
 .shelf .pack { width: 24%; margin-inline: -2%; }
+.showcase { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.showcase a { position: relative; background: var(--white); border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); }
+.showcase img.pack { aspect-ratio: 3 / 4; object-fit: contain; border-radius: 0; padding: 6px 6px 28px; }
+.showcase span { position: absolute; left: 6px; bottom: 6px; background: var(--white); border-radius: 6px; padding: 1px 8px; font-weight: 800; font-size: 13px; }
+.cats span.shot { overflow: hidden; }
+.cats span.shot img.pack { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
 .perks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; list-style: none; margin-top: 14px; }
 .perks li { display: flex; gap: 12px; align-items: center; background: var(--white); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; font-size: 12.5px; color: var(--muted); }
 .perks b { display: block; color: var(--ink); font-size: 14px; }

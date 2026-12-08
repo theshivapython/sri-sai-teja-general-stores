@@ -76,22 +76,23 @@ function openCart(open) {
 const section = (title, body, href) => `<section><div class="head"><h2>${title}</h2>${href ? `<a href="${href}">See all →</a>` : ''}</div>${body}</section>`;
 const rail = list => `<div class="rail">${list.map(card).join('')}</div>`;
 const catTiles = () => `<div class="cats">${CATEGORIES.map(c => {
-  const p = products().find(x => x.cat === c.id);
-  return `<a href="#/c/${c.id}" style="--c:${c.color}"><span>${pack(Object.assign({}, p, { shape: c.icon }), true)}</span><b>${catName(c)}</b></a>`;
+  const inCat = products().filter(x => x.cat === c.id), shot = inCat.find(x => PHOTOS[x.id]), p = shot || inCat[0];
+  return `<a href="#/c/${c.id}" style="--c:${c.color}"><span class="${shot ? 'shot' : ''}">${shot ? pack(shot) : pack(Object.assign({}, p, { shape: c.icon }), true)}</span><b>${catName(c)}</b></a>`;
 }).join('')}</div>`;
 const kitItems = k => k.items.map(s => { const [n, z] = s.split('|'); return products().find(p => p.name === n && p.size === z); }).filter(p => p && p.stock > 0);
 
 function home() {
   const all = products();
-  const deals = [...all].filter(p => p.stock > 0).sort((a, b) => off(b) - off(a)).slice(0, 12);
+  const deals = [...all].filter(p => p.stock > 0).sort((a, b) => off(b) - off(a)).slice(0, 24);
   const bought = S.user ? [...new Set(S.orders.filter(o => o.phone === S.user.phone).flatMap(o => o.items.map(i => i.id)))].map(product).filter(Boolean) : [];
-  const hero = ['staples', 'oils', 'beverages', 'bath', 'hair'].map((c, i) => all.filter(p => p.cat === c && p.best)[0]).filter(Boolean);
+  const hero = ['p65', 'p69', 'p88', 'p75', 'p81', 'p109'].map(product).filter(p => p && PHOTOS[p.id]);
+  const shotsFirst = list => [...list].sort((a, b) => !!PHOTOS[b.id] - !!PHOTOS[a.id]);
   return `
   <div class="hero">
     <div><p class="eyebrow">${SHOP.name}</p><h1>Your monthly ration, delivered home.</h1>
       <p>Groceries, soaps, shampoos, hair oils and daily needs from your trusted neighbourhood store.</p>
       <div class="row wrap"><a class="btn" href="#/categories">Shop now</a><a class="btn outline" href="#/list">Paste your shopping list</a></div></div>
-    <div class="shelf" aria-hidden="true">${hero.map(p => pack(p, true)).join('')}</div>
+    <div class="showcase">${hero.map(p => `<a href="#/p/${p.id}">${pack(p).replace(' loading="lazy"', '')}<span>${money(p.price)}</span></a>`).join('')}</div>
   </div>
   <ul class="perks">
     <li>${icon('truck')}<span><b>Free delivery</b>above ${money(SHOP.freeAbove)}</span></li>
@@ -101,13 +102,14 @@ function home() {
   </ul>
   ${bought.length ? section(t('again'), rail(bought.slice(0, 12)), '#/orders') : ''}
   ${section(t('shop'), catTiles())}
-  ${section(`${t('deals')} <small class="timer" id="timer"></small>`, rail(deals), '#/offers')}
+  ${section(`${t('deals')} <small class="timer" id="timer"></small>`, rail(shotsFirst(deals).slice(0, 12)), '#/offers')}
+  ${section('Bath, hair &amp; home care', rail(all.filter(p => PHOTOS[p.id] && p.stock > 0).slice(0, 14)), '#/categories')}
   ${section(t('kits'), `<div class="kits">${KITS.map(k => {
     const items = kitItems(k), sum = items.reduce((s, p) => s + p.price, 0), mrp = items.reduce((s, p) => s + p.mrp, 0);
     return `<div class="kit"><div class="kitpics">${items.slice(0, 4).map(pack).join('')}</div><h3>${k.name}</h3><p>${k.desc}</p>
       <div class="row between"><div><b>${money(sum)}</b> <s>${money(mrp)}</s><small class="good">Save ${money(mrp - sum)}</small></div><button class="btn" data-act="kit" data-id="${k.id}">Add ${items.length} items</button></div></div>`;
   }).join('')}</div>`)}
-  ${section(t('best'), grid(all.filter(p => p.best).slice(0, 15)))}
+  ${section(t('best'), grid(shotsFirst(all.filter(p => p.best)).slice(0, 15)))}
   ${S.recent.length ? section('Recently viewed', rail(S.recent.map(product).filter(Boolean))) : ''}`;
 }
 
