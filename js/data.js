@@ -164,6 +164,12 @@ const BASE_PRODUCTS = ROWS.map((r, i) => ({
    Products without a photo show a drawn pack. images/photo-list.csv says which id is which product.
    Use only photos you took yourself or have permission to use. */
 const PHOTOS = {
+  p104: 'images/p104.jpg',
+  p79: 'images/p79.jpg',
+  p70: 'images/p70.jpg',
+  p68: 'images/p68.jpg',
+  p67: 'images/p67.jpg',
+  p66: 'images/p66.jpg',
   p65: 'images/p65.jpg',
   p69: 'images/p69.jpg',
   p71: 'images/p71.jpg',
