@@ -19,8 +19,8 @@ const catName = c => S.lang === 'te' ? c.te : c.name;
 const off = p => p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
 
 const T = {
-  en: { home: 'Home', categories: 'Categories', offers: 'Offers', list: 'Quick List', orders: 'My Orders', cart: 'Cart', add: 'Add', search: 'Search rice, soap, shampoo, biyyam…', deals: "Today's best savings", best: 'Bestsellers', shop: 'Shop by category', kits: 'One-tap kits', again: 'Buy again', login: 'Login', wish: 'Saved' },
-  te: { home: 'హోమ్', categories: 'విభాగాలు', offers: 'ఆఫర్లు', list: 'సరుకుల జాబితా', orders: 'నా ఆర్డర్లు', cart: 'బుట్ట', add: 'చేర్చు', search: 'బియ్యం, సబ్బు, షాంపూ వెతకండి…', deals: 'ఈరోజు ఆఫర్లు', best: 'ఎక్కువగా కొనేవి', shop: 'విభాగాల వారీగా', kits: 'రెడీ కిట్లు', again: 'మళ్ళీ కొనండి', login: 'లాగిన్', wish: 'సేవ్ చేసినవి' }
+  en: { home: 'Home', categories: 'Categories', dealsNav: 'Deals', fresh: 'New Arrivals', track: 'Track Order', contact: 'Contact', account: 'Account', all: 'All Categories', addCart: 'Add to Cart', offers: 'Offers', list: 'Quick List', orders: 'My Orders', cart: 'Cart', add: 'Add', search: 'Search rice, soap, shampoo, biyyam…', deals: "Today's best savings", best: 'Bestsellers', shop: 'Shop by category', kits: 'One-tap kits', again: 'Buy again', login: 'Login', wish: 'Saved' },
+  te: { home: 'హోమ్', categories: 'విభాగాలు', dealsNav: 'డీల్స్', fresh: 'కొత్తవి', track: 'ఆర్డర్ ట్రాక్', contact: 'సంప్రదించండి', account: 'ఖాతా', all: 'అన్ని విభాగాలు', addCart: 'బుట్టలో వేయి', offers: 'ఆఫర్లు', list: 'సరుకుల జాబితా', orders: 'నా ఆర్డర్లు', cart: 'బుట్ట', add: 'చేర్చు', search: 'బియ్యం, సబ్బు, షాంపూ వెతకండి…', deals: 'ఈరోజు ఆఫర్లు', best: 'ఎక్కువగా కొనేవి', shop: 'విభాగాల వారీగా', kits: 'రెడీ కిట్లు', again: 'మళ్ళీ కొనండి', login: 'లాగిన్', wish: 'సేవ్ చేసినవి' }
 };
 const t = k => (T[S.lang] || T.en)[k] || k;
 
@@ -49,6 +49,7 @@ const icon = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICO
 function pack(p, drawn) {
   if (drawn !== true && PHOTOS[p.id]) return `<img class="pack photo" src="${esc(PHOTOS[p.id])}" alt="${esc(p.brand + ' ' + p.name)}" loading="lazy" data-id="${p.id}">`;
   const c = category(p.cat).color;
+  if (p.shape.startsWith('e:')) return `<svg class="pack" viewBox="0 0 120 124" role="img" aria-label="${esc(p.name)}"><ellipse cx="60" cy="110" rx="38" ry="5" fill="#000" opacity=".08"/><text x="60" y="94" text-anchor="middle" font-size="84">${p.shape.slice(2)}</text></svg>`;
   let h = 0; for (const ch of p.brand) h = (h * 31 + ch.charCodeAt(0)) % 360;
   const body = `hsl(${h} 42% 46%)`;
   const shapes = {
@@ -85,14 +86,14 @@ document.addEventListener('error', e => {
 function control(p) {
   const q = S.cart[p.id] || 0;
   if (p.stock <= 0) return '<button class="btn sm" disabled>Sold out</button>';
-  if (!q) return `<button class="btn sm outline" data-act="inc" data-id="${p.id}">${t('add')} +</button>`;
+  if (!q) return `<button class="btn sm add" data-act="inc" data-id="${p.id}">${icon('cart')} ${t('addCart')}</button>`;
   return `<div class="stepper"><button data-act="dec" data-id="${p.id}" aria-label="Remove one">−</button><span aria-live="polite">${q}</span><button data-act="inc" data-id="${p.id}" aria-label="Add one">+</button></div>`;
 }
 
 function card(p) {
   const liked = S.wish.includes(p.id);
   return `<article class="card">
-    ${off(p) >= 5 ? `<span class="badge">${off(p)}% off</span>` : ''}
+    ${off(p) >= 5 ? `<span class="badge">-${off(p)}%</span>` : ''}
     <button class="like ${liked ? 'on' : ''}" data-act="like" data-id="${p.id}" aria-pressed="${liked}" aria-label="Save ${esc(p.name)}">${icon('heart')}</button>
     <a href="#/p/${p.id}" class="thumb">${pack(p)}</a>
     <a href="#/p/${p.id}" class="title">${esc(p.brand === 'Local' ? '' : p.brand + ' ')}${esc(p.name)}</a>

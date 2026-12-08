@@ -5,17 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sri Sai Teja General Stores — Groceries & daily needs</title>
   <meta name="description" content="Order groceries, FMCG items, soaps, shampoos, hair oils and daily needs from Sri Sai Teja General Stores.">
-  <meta name="theme-color" content="#146c43">
+  <meta name="theme-color" content="#0b4d1c">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23146c43'/><text x='16' y='21' font-size='13' font-weight='700' text-anchor='middle' fill='white' font-family='Arial'>SST</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="theme.css">
 </head>
 <body>
   <div id="intro" role="presentation">
     <div class="intro-in">
-      <div class="logo big">SST</div>
+      <div class="logo big"><svg class="leaf" viewBox="0 0 48 48" aria-hidden="true"><path d="M23 30C9 30 4 20 4 9c13 0 20 7 19 21z" fill="#6cbf3a"/><path d="M25 30c0-15 7-24 19-24 0 14-6 24-19 24z" fill="#2e8b2e"/><path d="M24 44V27" stroke="#14602a" stroke-width="3.5" stroke-linecap="round"/><path d="M11 40c8 5 18 5 26 0" stroke="#6cbf3a" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
       <p class="intro-name" data-letters>Sri Sai Teja</p>
       <p class="intro-sub" data-letters>General Stores</p>
       <p class="intro-tag">Groceries · Daily needs · Home delivery</p>
@@ -26,36 +27,51 @@
 
   <a class="skip" href="#view" onclick="event.preventDefault();document.getElementById('view').focus()">Skip to content</a>
 
+  <div class="topbar">
+    <div class="wrapper">
+      <span data-icon="truck">Free delivery on orders above ₹499</span>
+      <span data-icon="cash" class="tb-extra">Cash &amp; UPI on delivery</span>
+      <span data-icon="clock" class="tb-extra">Open 7 AM – 10 PM, all days</span>
+      <span class="tb-right">
+        <button id="lang" data-act="lang"></button>
+        <a id="accountLink" href="#/login" data-icon="user"><span id="accountLabel">Login</span></a>
+        <a href="#/wishlist" data-icon="heart" aria-label="Saved items"><i class="count" data-wcount></i></a>
+        <button data-act="openCart" data-icon="cart" aria-label="Cart"><i class="count" data-count></i></button>
+      </span>
+    </div>
+  </div>
+
   <header>
     <div class="wrapper top">
-      <a href="#/" class="brand" aria-label="Sri Sai Teja General Stores home"><span class="logo">SST</span><span><b>Sri Sai Teja</b><small>General Stores</small></span></a>
-      <button class="pinbtn" data-act="pin" data-icon="pin"><span id="pinLabel">Set pincode</span></button>
+      <button class="burger" data-act="menu" data-icon="list" aria-label="Menu" aria-controls="menu"></button>
+      <a href="#/" class="brand" aria-label="Sri Sai Teja General Stores home"><svg class="leaf" viewBox="0 0 48 48" aria-hidden="true"><path d="M23 30C9 30 4 20 4 9c13 0 20 7 19 21z" fill="#6cbf3a"/><path d="M25 30c0-15 7-24 19-24 0 14-6 24-19 24z" fill="#2e8b2e"/><path d="M24 44V27" stroke="#14602a" stroke-width="3.5" stroke-linecap="round"/><path d="M11 40c8 5 18 5 26 0" stroke="#6cbf3a" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span><b>Sri Sai Teja</b><small>General Stores</small></span></a>
+      <button class="headcart" data-act="openCart" data-icon="cart" aria-label="Cart"><i class="count" data-count></i></button>
       <div class="searchbox">
         <form data-form="search" role="search" data-icon="search">
           <input id="q" name="q" type="search" autocomplete="off" aria-label="Search products">
           <button type="button" id="mic" data-icon="mic" aria-label="Search by voice"></button>
+          <button class="gobtn" data-icon="search" aria-label="Search"></button>
         </form>
         <div id="suggest" hidden></div>
       </div>
-      <nav class="actions-top" aria-label="Account">
-        <button id="lang" data-act="lang" class="langbtn"></button>
-        <a id="accountLink" href="#/login" data-icon="user"><span id="accountLabel">Login</span></a>
-        <a href="#/wishlist" data-icon="heart" class="hide-sm" aria-label="Saved items"><span>Saved</span><i class="count" data-wcount></i></a>
-        <button data-act="openCart" data-icon="cart" class="hide-sm" aria-label="Cart"><span>Cart</span><i class="count" data-count></i></button>
-      </nav>
     </div>
-    <nav class="wrapper catbar" id="catbar" aria-label="Categories"></nav>
+    <div class="wrapper navrow">
+      <button class="allcats" data-act="menu" data-icon="grid" aria-controls="menu"><span id="allLabel">All Categories</span></button>
+      <nav class="catbar" id="catbar" aria-label="Main"></nav>
+    </div>
+    <div class="wrapper menuwrap"><div id="menu" hidden></div></div>
   </header>
 
   <main id="view" class="wrapper" tabindex="-1"></main>
 
   <footer>
     <div class="wrapper cols">
-      <div><b>Sri Sai Teja General Stores</b><p>Everything your home needs, at your neighbourhood store.</p></div>
-      <div><b>Visit us</b><p id="shopHours"></p><p id="shopAddress"></p><p id="shopPhone"></p></div>
-      <div><b>Quick links</b><a href="#/orders">Track order</a><a href="#/list">Quick List</a><a href="#/wishlist">Saved items</a><a href="#/login/staff">Employee login</a></div>
+      <div><a href="#/" class="brand" aria-label="Sri Sai Teja General Stores home"><svg class="leaf" viewBox="0 0 48 48" aria-hidden="true"><path d="M23 30C9 30 4 20 4 9c13 0 20 7 19 21z" fill="#6cbf3a"/><path d="M25 30c0-15 7-24 19-24 0 14-6 24-19 24z" fill="#2e8b2e"/><path d="M24 44V27" stroke="#14602a" stroke-width="3.5" stroke-linecap="round"/><path d="M11 40c8 5 18 5 26 0" stroke="#6cbf3a" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span><b>Sri Sai Teja</b><small>General Stores</small></span></a><p>Everything your home needs, at your neighbourhood store.</p><p id="shopHours"></p><p id="shopAddress"></p><p id="shopPhone"></p></div>
+      <div><b>Quick Links</b><a href="#/">Home</a><a href="#/offers">Deals</a><a href="#/coupons">Offers</a><a href="#/track">Track Order</a></div>
+      <div><b>Customer Care</b><a href="#/contact">Contact Us</a><a href="#/orders">My Orders</a><a href="#/list">Quick List</a><a href="#/login/staff">Employee Login</a></div>
+      <div><b>Our Promise</b><p>✓ Quality products</p><p>✓ Prices at or below MRP</p><p>✓ Pay when you receive</p></div>
     </div>
-    <p class="wrapper fine">Demo website. Products and prices are samples, and data is stored only in this browser. Brand names belong to their owners. Some product photos: Open Beauty Facts and Open Products Facts contributors, CC BY-SA 3.0 — <a href="credits.html">photo credits</a>.</p>
+    <div class="wrapper fine"><span>© 2026 Sri Sai Teja General Stores</span><span>Demo website: sample products and prices, data stored only in this browser. Brand names belong to their owners. Some photos: Open Beauty Facts and Open Products Facts contributors, CC BY-SA 3.0 — <a href="credits.html">photo credits</a>.</span></div>
   </footer>
 
   <button id="floatbar" data-act="openCart" hidden></button>

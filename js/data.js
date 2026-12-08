@@ -10,6 +10,9 @@ const SHOP = {
 };
 
 const CATEGORIES = [
+  { id: 'fruits',    name: 'Fruits',              te: 'పండ్లు',              color: '#d9453a', icon: 'e:🍎' },
+  { id: 'veg',       name: 'Vegetables',          te: 'కూరగాయలు',           color: '#4c9a2a', icon: 'e:🥦' },
+  { id: 'bakery',    name: 'Bakery',              te: 'బేకరీ',               color: '#c98a3c', icon: 'e:🍞' },
   { id: 'staples',   name: 'Rice, Atta & Dals',   te: 'బియ్యం & పప్పులు',   color: '#c99a4b', icon: 'sack' },
   { id: 'oils',      name: 'Oils & Ghee',         te: 'నూనెలు & నెయ్యి',    color: '#d9a514', icon: 'bottle' },
   { id: 'masala',    name: 'Masala, Salt & Sugar',te: 'మసాలాలు',           color: '#c0492f', icon: 'pouch' },
@@ -150,7 +153,24 @@ const ROWS = [
   ['care','Skin Care','Fair & Lovely','Glow & Lovely Cream','50 g',130,115,'tube','face cream'],
   ['care','Hygiene','Whisper','Ultra Clean XL','30 pads',360,315,'packet','sanitary pads'],
   ['care','Hygiene','Gillette','Guard Razor','1 pc',30,28,'box','shaving'],
-  ['care','Hygiene','Dettol','Antiseptic Liquid','250 ml',140,128,'bottle','dettol first aid']
+  ['care','Hygiene','Dettol','Antiseptic Liquid','250 ml',140,128,'bottle','dettol first aid'],
+
+  ['fruits','Fresh Fruits','Local','Fresh Apples','1 kg',165,99,'e:🍎','apple seb','best'],
+  ['fruits','Fresh Fruits','Local','Banana','1 kg',70,49,'e:🍌','arati pandu kela','best'],
+  ['fruits','Fresh Fruits','Local','Oranges','1 kg',120,89,'e:🍊','kamala santra'],
+  ['fruits','Fresh Fruits','Local','Grapes','500 g',80,59,'e:🍇','draksha angoor'],
+  ['fruits','Fresh Fruits','Local','Mangoes','1 kg',180,140,'e:🥭','mamidi aam'],
+  ['veg','Fresh Vegetables','Local','Tomato','1 kg',60,39,'e:🍅','tamata tamatar','best'],
+  ['veg','Fresh Vegetables','Local','Potato','1 kg',39,29,'e:🥔','bangaladumpa aloo','best'],
+  ['veg','Fresh Vegetables','Local','Onion','1 kg',55,38,'e:🧅','ullipaya pyaz','best'],
+  ['veg','Fresh Vegetables','Local','Carrot','500 g',45,34,'e:🥕','gajar'],
+  ['veg','Fresh Vegetables','Local','Brinjal','500 g',35,26,'e:🍆','vankaya baingan'],
+  ['veg','Fresh Vegetables','Local','Broccoli','250 g',70,55,'e:🥦','broccoli'],
+  ['veg','Fresh Vegetables','Local','Green Chillies','250 g',30,22,'e:🌶️','mirapakaya mirchi'],
+  ['bakery','Breads & Buns','Local','Milk Bread','400 g',50,42,'e:🍞','bread'],
+  ['bakery','Breads & Buns','Local','Fruit Buns','Pack of 4',40,32,'e:🥯','bun'],
+  ['bakery','Cakes & Rusk','Britannia','Fruit Cake','250 g',80,70,'e:🍰','cake'],
+  ['bakery','Cakes & Rusk','Local','Cookies','300 g',110,89,'e:🍪','biscuit cookies']
 ];
 
 const BASE_PRODUCTS = ROWS.map((r, i) => ({

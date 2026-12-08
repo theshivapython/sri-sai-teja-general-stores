@@ -3,18 +3,26 @@ const view = () => $('#view');
 const STEPS = ['Placed', 'Packing', 'Out for delivery', 'Delivered'];
 
 /* ---------- header, navigation ---------- */
+const NAV = () => [['#/', t('home')], ['#/offers', t('dealsNav')], ['#/new', t('fresh')], ['#/coupons', t('offers')], ['#/list', t('list')], ['#/track', t('track')], ['#/contact', t('contact')]];
 function chrome() {
   const here = location.hash.split('?')[0] || '#/';
   const link = (href, label, ic) => `<a href="${href}" class="${here === href ? 'on' : ''}">${ic ? icon(ic) : ''}<span>${label}</span></a>`;
-  $('#catbar').innerHTML = link('#/offers', t('offers')) + CATEGORIES.map(c => link('#/c/' + c.id, catName(c))).join('') + link('#/list', t('list'));
-  $('#bottomnav').innerHTML = link('#/', t('home'), 'home') + link('#/categories', t('categories'), 'grid') + link('#/list', t('list'), 'list') + link('#/orders', t('orders'), 'box') +
-    `<button data-act="openCart">${icon('cart')}<span>${t('cart')}</span><i class="count" data-count></i></button>`;
-  $('#accountLabel').textContent = S.user ? S.user.name.split(' ')[0] : t('login');
+  $('#catbar').innerHTML = NAV().map(([h, l]) => link(h, l)).join('');
+  $('#menu').innerHTML = `<div class="menu-nav">${NAV().map(([h, l]) => link(h, l)).join('')}${link('#/orders', t('orders'))}${link('#/wishlist', t('wish'))}${link('#/login/staff', 'Employee login')}<button data-act="lang">${S.lang === 'en' ? 'తెలుగు' : 'English'}</button></div>
+    <div class="menu-cats">${CATEGORIES.map(c => `<a href="#/c/${c.id}"><i>${c.icon.startsWith('e:') ? c.icon.slice(2) : EMOJI[c.id]}</i>${catName(c)}</a>`).join('')}</div>`;
+  $('#bottomnav').innerHTML = link('#/', t('home'), 'home') + link('#/offers', t('dealsNav'), 'tag') +
+    `<button data-act="openCart">${icon('cart')}<span>${t('cart')}</span><i class="count" data-count></i></button>` +
+    link(S.user ? '#/account' : '#/login', t('account'), 'user');
+  $('#accountLabel').textContent = S.user ? S.user.name.split(' ')[0] : t('login') + ' / Sign up';
   $('#accountLink').href = S.user ? '#/account' : '#/login';
-  $('#pinLabel').textContent = S.pin ? 'Deliver to ' + S.pin : 'Set pincode';
+  $('#allLabel').textContent = t('all');
   $('#q').placeholder = t('search');
   $('#lang').textContent = S.lang === 'en' ? 'తెలుగు' : 'English';
   badges();
+}
+function menu(open) {
+  $('#menu').hidden = !open;
+  $$('[data-act=menu]').forEach(b => b.setAttribute('aria-expanded', open));
 }
 function badges() {
   const { count } = totals();
@@ -75,42 +83,90 @@ function openCart(open) {
 /* ---------- pages ---------- */
 const section = (title, body, href) => `<section><div class="head"><h2>${title}</h2>${href ? `<a href="${href}">See all →</a>` : ''}</div>${body}</section>`;
 const rail = list => `<div class="rail">${list.map(card).join('')}</div>`;
-const catTiles = () => `<div class="cats">${CATEGORIES.map(c => {
-  const inCat = products().filter(x => x.cat === c.id), shot = inCat.find(x => PHOTOS[x.id]), p = shot || inCat[0];
-  return `<a href="#/c/${c.id}" style="--c:${c.color}"><span class="${shot ? 'shot' : ''}">${shot ? pack(shot) : pack(Object.assign({}, p, { shape: c.icon }), true)}</span><b>${catName(c)}</b></a>`;
-}).join('')}</div>`;
+/* ---------- home ---------- */
+const EMOJI = { staples: '🌾', oils: '🫗', masala: '🌶️', snacks: '🍿', beverages: '🧃', dairy: '🥛', instant: '🍜', hair: '💇', bath: '🧼', oral: '🪥', cleaning: '🧽', home: '🪔', care: '🧴' };
+const catEmoji = c => c.icon.startsWith('e:') ? c.icon.slice(2) : EMOJI[c.id];
+const catTiles = () => `<div class="cats">${CATEGORIES.map(c => `<a href="#/c/${c.id}" style="--c:${c.color}"><i aria-hidden="true">${catEmoji(c)}</i><b>${catName(c)}</b></a>`).join('')}<a class="more" href="#/categories" style="--c:#146b22"><i aria-hidden="true">➕</i><b>${t('categories')}</b></a></div>`;
 const kitItems = k => k.items.map(s => { const [n, z] = s.split('|'); return products().find(p => p.name === n && p.size === z); }).filter(p => p && p.stock > 0);
+const kitCards = () => `<div class="kits">${KITS.map(k => {
+  const items = kitItems(k), sum = items.reduce((s, p) => s + p.price, 0), mrp = items.reduce((s, p) => s + p.mrp, 0);
+  return `<div class="kit"><div class="kitpics">${items.slice(0, 4).map(p => pack(p, true)).join('')}</div><h3>${k.name}</h3><p>${k.desc}</p>
+    <div class="row between"><div><b>${money(sum)}</b> <s>${money(mrp)}</s><small class="good">Save ${money(mrp - sum)}</small></div><button class="btn" data-act="kit" data-id="${k.id}">Add ${items.length} items</button></div></div>`;
+}).join('')}</div>`;
+
+/* drawn produce basket for the banners, so no picture files are needed */
+function basket() {
+  const e = (ch, x, y, s) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">${ch}</text>`;
+  return `<svg class="basket" viewBox="0 0 420 300" aria-hidden="true">
+    <ellipse cx="210" cy="280" rx="190" ry="14" fill="#000" opacity=".14"/>
+    <path d="M105 160C115 40 305 40 315 160" fill="none" stroke="#a86b24" stroke-width="13"/>
+    ${e('🥬', 125, 150, 92)}${e('🥦', 195, 122, 96)}${e('🌽', 295, 132, 78)}${e('🍅', 245, 165, 80)}${e('🫑', 165, 180, 72)}${e('🍇', 320, 188, 76)}${e('🥕', 95, 192, 70)}
+    <path d="M80 178h260l-26 92a16 16 0 0 1-15 12H121a16 16 0 0 1-15-12z" fill="#c98a3c"/>
+    <path d="M90 205h240M98 232h224M106 258h208" stroke="#a86b24" stroke-width="7" stroke-dasharray="22 8"/>
+    <rect x="72" y="168" width="276" height="18" rx="9" fill="#a86b24"/>
+    ${e('🍎', 62, 280, 70)}${e('🍊', 128, 290, 56)}${e('🍌', 352, 282, 74)}${e('🍋', 300, 292, 46)}</svg>`;
+}
+const SLIDES = () => {
+  const max = Math.max(...products().map(off));
+  return [
+    { title: 'Fresh Groceries<br>Happy Home!', text: 'Farm Fresh • Best Quality • Great Prices', cta: 'Shop Fresh Now', href: '#/c/veg', art: basket(), sign: max },
+    { title: 'Monthly Ration<br>Made Simple', text: 'Rice • Atta • Dal • Oil in one tap', cta: 'See Ration Kits', href: '#/coupons', art: '<div class="bigart">🌾🫗🥛<br>🍚🧂🍵</div>' },
+    { title: 'Bath, Hair &amp;<br>Home Care', text: 'Soaps • Shampoos • Hair Oils • Cleaning', cta: 'Shop Care', href: '#/c/bath', art: '<div class="bigart">🧴🧼🪥<br>🧽💆🫧</div>' }
+  ];
+};
+let slide = 0;
+function showSlide(n) {
+  const all = $$('.slide'); if (!all.length) return;
+  slide = (n + all.length) % all.length;
+  all.forEach((s, i) => { s.classList.toggle('on', i === slide); s.inert = i !== slide; });
+  $$('.dots button').forEach((d, i) => d.classList.toggle('on', i === slide));
+}
+setInterval(() => { if (!document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches && !$('.carousel:hover, .carousel:focus-within')) showSlide(slide + 1); }, 5000);
+
+const trackBox = () => `<div class="trackbox"><span class="tb-icon">${icon('pin')}</span><div class="grow"><h3>Track Your Order</h3><p>Enter your order ID to track your delivery</p></div>
+  <form data-form="track"><input name="id" required maxlength="12" placeholder="Enter Order ID" aria-label="Order ID"><button class="btn">Track</button></form><span class="scooter" aria-hidden="true">🛵</span></div>`;
 
 function home() {
+  slide = 0;
   const all = products();
-  const deals = [...all].filter(p => p.stock > 0).sort((a, b) => off(b) - off(a)).slice(0, 24);
+  const deals = all.filter(p => p.stock > 0).sort((a, b) => (b.shape.startsWith('e:') - a.shape.startsWith('e:')) || off(b) - off(a)).slice(0, 12);
   const bought = S.user ? [...new Set(S.orders.filter(o => o.phone === S.user.phone).flatMap(o => o.items.map(i => i.id)))].map(product).filter(Boolean) : [];
-  const hero = ['p65', 'p69', 'p88', 'p75', 'p81', 'p109'].map(product).filter(p => p && PHOTOS[p.id]);
-  const shotsFirst = list => [...list].sort((a, b) => !!PHOTOS[b.id] - !!PHOTOS[a.id]);
+  const shots = list => [...list].sort((a, b) => !!PHOTOS[b.id] - !!PHOTOS[a.id]);
   return `
-  <div class="hero">
-    <div><p class="eyebrow">${SHOP.name}</p><h1>Your monthly ration, delivered home.</h1>
-      <p>Groceries, soaps, shampoos, hair oils and daily needs from your trusted neighbourhood store.</p>
-      <div class="row wrap"><a class="btn" href="#/categories">Shop now</a><a class="btn outline" href="#/list">Paste your shopping list</a></div></div>
-    <div class="showcase">${hero.map(p => `<a href="#/p/${p.id}">${pack(p).replace(' loading="lazy"', '')}<span>${money(p.price)}</span></a>`).join('')}</div>
+  <div class="carousel" aria-roledescription="carousel" aria-label="Store highlights">
+    ${SLIDES().map((s, i) => `<div class="slide ${i ? '' : 'on'}" ${i ? 'inert' : ''}>
+      <div class="copy"><h${i ? 2 : 1}>${s.title}</h${i ? 2 : 1}><p>${s.text}</p><a class="btn pill" href="${s.href}">${s.cta} →</a></div>
+      <div class="art">${s.art}</div>${s.sign ? `<div class="sign">Up to<b>${s.sign}%</b>OFF</div>` : ''}</div>`).join('')}
+    <button class="arrow prev" data-act="slide" data-step="-1" aria-label="Previous">‹</button><button class="arrow next" data-act="slide" data-step="1" aria-label="Next">›</button>
+    <div class="dots">${SLIDES().map((s, i) => `<button class="${i ? '' : 'on'}" data-act="slideTo" data-n="${i}" aria-label="Slide ${i + 1}"></button>`).join('')}</div>
   </div>
-  <ul class="perks">
-    <li>${icon('truck')}<span><b>Free delivery</b>above ${money(SHOP.freeAbove)}</span></li>
-    <li>${icon('clock')}<span><b>Pick your slot</b>or collect at shop</span></li>
-    <li>${icon('tag')}<span><b>Below MRP</b>savings every day</span></li>
-    <li>${icon('cash')}<span><b>Pay on delivery</b>cash or UPI</span></li>
-  </ul>
+  <section class="first">${catTiles()}</section>
   ${bought.length ? section(t('again'), rail(bought.slice(0, 12)), '#/orders') : ''}
-  ${section(t('shop'), catTiles())}
-  ${section(`${t('deals')} <small class="timer" id="timer"></small>`, rail(shotsFirst(deals).slice(0, 12)), '#/offers')}
+  ${section('🔥 Best Deals for You', rail(deals), '#/offers')}
+  <section><div class="head"><h2>Why Choose Sri Sai Teja?</h2></div><ul class="why">
+    <li>${icon('check')}<span>Quality<br>Products</span></li><li>${icon('cash')}<span>Pay on<br>Delivery</span></li>
+    <li>${icon('truck')}<span>Home<br>Delivery</span></li><li>${icon('clock')}<span>Open 7 AM<br>to 10 PM</span></li></ul></section>
+  <div class="healthy"><div><h2>Healthy Living<br>Made Easy!</h2><p>Eat Fresh. Stay Healthy.</p><a class="btn pill yellow" href="#/c/fruits">Explore More →</a></div><div class="bigart" aria-hidden="true">🍎🥗🥝<br>🍊🥑🍓</div></div>
+  ${trackBox()}
+  ${section(t('kits'), kitCards())}
   ${section('Bath, hair &amp; home care', rail(all.filter(p => PHOTOS[p.id] && p.stock > 0).slice(0, 14)), '#/categories')}
-  ${section(t('kits'), `<div class="kits">${KITS.map(k => {
-    const items = kitItems(k), sum = items.reduce((s, p) => s + p.price, 0), mrp = items.reduce((s, p) => s + p.mrp, 0);
-    return `<div class="kit"><div class="kitpics">${items.slice(0, 4).map(pack).join('')}</div><h3>${k.name}</h3><p>${k.desc}</p>
-      <div class="row between"><div><b>${money(sum)}</b> <s>${money(mrp)}</s><small class="good">Save ${money(mrp - sum)}</small></div><button class="btn" data-act="kit" data-id="${k.id}">Add ${items.length} items</button></div></div>`;
-  }).join('')}</div>`)}
-  ${section(t('best'), grid(shotsFirst(all.filter(p => p.best)).slice(0, 15)))}
+  ${section(t('best'), grid(shots(all.filter(p => p.best)).slice(0, 15)))}
   ${S.recent.length ? section('Recently viewed', rail(S.recent.map(product).filter(Boolean))) : ''}`;
+}
+
+function couponsPage() {
+  return `<div class="head"><h1>Offers</h1></div>
+    <div class="kits">${Object.entries(COUPONS).map(([k, c]) => `<div class="kit coupon"><h3>${k}</h3><p>${c.label}</p><button class="btn" data-act="coupon" data-code="${k}">Apply to cart</button></div>`).join('')}</div>
+    ${section(t('kits'), kitCards())}`;
+}
+function trackPage(id) {
+  const o = id && S.orders.find(x => x.id === id.toUpperCase());
+  return `<div class="head"><h1>${t('track')}</h1></div>${trackBox()}${o ? orderCard(o, true) : id ? '<p class="err">No order with that ID was found on this device.</p>' : ''}`;
+}
+function contactPage() {
+  return `<div class="head"><h1>${t('contact')}</h1></div><div class="panel"><h3>${SHOP.name}</h3>
+    <p>Open ${esc(SHOP.hours)}</p><p>${SHOP.address ? esc(SHOP.address) : 'Shop address will be added soon.'}</p>
+    <p>${SHOP.phone ? `Phone: <a href="tel:+91${SHOP.phone}">${SHOP.phone}</a>` : 'Phone number will be added soon.'}</p></div>`;
 }
 
 const filters = { sort: 'pop', brands: [], max: 0, deal: false, stock: false };
@@ -255,14 +311,14 @@ function summary() {
 function takeStock(items) {
   items.forEach(i => { const p = product(i.id); if (p) S.edits[p.id] = Object.assign({}, S.edits[p.id], { stock: Math.max(0, p.stock - i.qty) }); });
 }
-function orderCard(o) {
+function orderCard(o, viewOnly) {
   const step = STEPS.indexOf(o.status);
   const share = `${SHOP.name}\nOrder ${o.id} (${o.status})\n${o.items.map(i => `${i.name} ${i.size} × ${i.qty}`).join('\n')}\nTotal: ${money(o.total)}`;
   return `<article class="panel order">
     <div class="row between wrap"><div><b>Order ${o.id}</b><small>${new Date(o.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} · ${esc(o.mode)} · ${esc(o.slot || '')}</small></div><b>${money(o.total)}</b></div>
     ${o.status === 'Cancelled' ? '<p class="err">Cancelled</p>' : `<ol class="track">${STEPS.map((s, i) => `<li class="${i <= step ? 'done' : ''}"><i></i>${o.mode === 'Shop pickup' && i === 2 ? 'Ready to collect' : s}</li>`).join('')}</ol>`}
     <p class="muted">${o.items.map(i => `${esc(i.name)} × ${i.qty}`).join(', ')}</p>
-    <div class="row wrap"><button class="btn sm" data-act="reorder" data-id="${o.id}">Reorder all</button>
+    <div class="row wrap" ${viewOnly ? 'hidden' : ''}><button class="btn sm" data-act="reorder" data-id="${o.id}">Reorder all</button>
       <a class="btn sm outline" target="_blank" rel="noopener" href="https://wa.me/${SHOP.phone ? '91' + SHOP.phone : ''}?text=${encodeURIComponent(share)}">Share on WhatsApp</a>
       ${o.status === 'Placed' ? `<button class="btn sm danger" data-act="cancel" data-id="${o.id}">Cancel order</button>` : ''}</div></article>`;
 }
@@ -277,13 +333,17 @@ function route() {
   const [path, query] = (location.hash.slice(1) || '/').split('?');
   const [, page, arg] = path.split('/');
   const params = new URLSearchParams(query);
-  openCart(false); $('#suggest').hidden = true;
+  openCart(false); menu(false); $('#suggest').hidden = true;
   let html;
   document.body.classList.toggle('staff-mode', page === 'staff');
   if (!page) html = home();
   else if (page === 'categories') html = `<div class="head"><h1>${t('categories')}</h1></div>${catTiles()}`;
   else if (page === 'c' && CATEGORIES.some(c => c.id === arg)) { const base = products().filter(p => p.cat === arg); html = listing(catName(category(arg)), base, [...new Set(base.map(p => p.type))]); }
-  else if (page === 'offers') html = listing(t('offers'), products().filter(p => off(p) >= 10));
+  else if (page === 'offers') html = listing(t('dealsNav'), products().filter(p => off(p) >= 10));
+  else if (page === 'new') html = listing(t('fresh'), products().slice(-16).reverse());
+  else if (page === 'coupons') html = couponsPage();
+  else if (page === 'track') html = trackPage(arg && decodeURIComponent(arg));
+  else if (page === 'contact') html = contactPage();
   else if (page === 'search') { const q = params.get('q') || ''; html = listing(`Results for “${q}”`, search(q)); $('#q').value = q; }
   else if (page === 'p') html = productPage(arg);
   else if (page === 'wishlist') { const w = S.wish.map(product).filter(Boolean); html = w.length ? `<div class="head"><h1>${t('wish')}</h1></div>${grid(w)}` : empty('Nothing saved yet', 'Tap the heart on any product to keep it here.'); }
@@ -328,7 +388,9 @@ const actions = {
   reorder: d => { const o = S.orders.find(x => x.id === d.id); let n = 0; o.items.forEach(i => { const p = product(i.id); if (p && p.stock > 0) { S.cart[p.id] = Math.min(p.stock, i.qty); n++; } }); save(); refreshCart(); n ? openCart(true) : toast('These items are sold out'); },
   cancel: d => { if (!confirm('Cancel this order?')) return; const o = S.orders.find(x => x.id === d.id); o.status = 'Cancelled'; o.items.forEach(i => { const p = product(i.id); if (p) S.edits[p.id] = Object.assign({}, S.edits[p.id], { stock: p.stock + i.qty }); }); save(); redraw(); },
   lang: () => { S.lang = S.lang === 'en' ? 'te' : 'en'; save(); redraw(); },
-  pin: () => { const v = prompt('Enter your 6-digit pincode', S.pin); if (v === null) return; if (!/^[1-9]\d{5}$/.test(v.trim())) return toast('Enter a valid 6-digit pincode'); S.pin = v.trim(); save(); chrome(); toast('Pincode saved'); }
+  menu: () => menu($('#menu').hidden),
+  slide: d => showSlide(slide + +d.step),
+  slideTo: d => showSlide(+d.n)
 };
 function applyCoupon(code) {
   code = code.trim().toUpperCase();
@@ -340,6 +402,7 @@ function applyCoupon(code) {
 const forms = {
   search: f => { const q = f.q.value.trim(); if (q) { location.hash = '#/search?q=' + encodeURIComponent(q); $('#q').blur(); } },
   coupon: f => applyCoupon(f.code.value),
+  track: f => { const h = '#/track/' + encodeURIComponent(f.elements.id.value.trim().toUpperCase()); location.hash === h ? redraw() : location.hash = h; },
   list: f => { listText = f.text.value; redraw(); },
   phone: f => { otp = { name: f.elements.name.value.trim(), phone: f.phone.value, code: String(Math.floor(1000 + Math.random() * 9000)) }; redraw(); },
   otp: f => {
@@ -370,6 +433,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]');
   if (a && actions[a.dataset.act]) { if (a.tagName !== 'A') e.preventDefault(); actions[a.dataset.act](a.dataset, a); }
   if (!e.target.closest('.searchbox')) $('#suggest').hidden = true;
+  if (!e.target.closest('#menu, [data-act=menu]')) menu(false);
 });
 document.addEventListener('submit', e => {
   const name = e.target.dataset.form;
@@ -388,7 +452,7 @@ document.addEventListener('change', e => {
   if (open) { $('#filters').classList.add('open'); document.body.classList.add('lock'); $('#filters').scrollTop = y; }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { openCart(false); $('#suggest').hidden = true; }
+  if (e.key === 'Escape') { menu(false); openCart(false); $('#suggest').hidden = true; }
   if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); }
 });
 
