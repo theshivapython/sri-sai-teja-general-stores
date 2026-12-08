@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sri Sai Teja General Stores — Groceries & daily needs</title>
+  <meta name="description" content="Order groceries, FMCG items, soaps, shampoos, hair oils and daily needs from Sri Sai Teja General Stores.">
+  <meta name="theme-color" content="#146c43">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23146c43'/><text x='16' y='21' font-size='13' font-weight='700' text-anchor='middle' fill='white' font-family='Arial'>SST</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="intro" role="presentation">
+    <div class="intro-in">
+      <div class="logo big">SST</div>
+      <p class="intro-name" data-letters>Sri Sai Teja</p>
+      <p class="intro-sub" data-letters>General Stores</p>
+      <p class="intro-tag">Groceries · Daily needs · Home delivery</p>
+      <div class="intro-line"></div>
+      <button class="intro-skip">Tap to skip</button>
+    </div>
+  </div>
+
+  <a class="skip" href="#view" onclick="event.preventDefault();document.getElementById('view').focus()">Skip to content</a>
+
+  <header>
+    <div class="wrapper top">
+      <a href="#/" class="brand" aria-label="Sri Sai Teja General Stores home"><span class="logo">SST</span><span><b>Sri Sai Teja</b><small>General Stores</small></span></a>
+      <button class="pinbtn" data-act="pin" data-icon="pin"><span id="pinLabel">Set pincode</span></button>
+      <div class="searchbox">
+        <form data-form="search" role="search" data-icon="search">
+          <input id="q" name="q" type="search" autocomplete="off" aria-label="Search products">
+          <button type="button" id="mic" data-icon="mic" aria-label="Search by voice"></button>
+        </form>
+        <div id="suggest" hidden></div>
+      </div>
+      <nav class="actions-top" aria-label="Account">
+        <button id="lang" data-act="lang" class="langbtn"></button>
+        <a id="accountLink" href="#/login" data-icon="user"><span id="accountLabel">Login</span></a>
+        <a href="#/wishlist" data-icon="heart" class="hide-sm" aria-label="Saved items"><span>Saved</span><i class="count" data-wcount></i></a>
+        <button data-act="openCart" data-icon="cart" class="hide-sm" aria-label="Cart"><span>Cart</span><i class="count" data-count></i></button>
+      </nav>
+    </div>
+    <nav class="wrapper catbar" id="catbar" aria-label="Categories"></nav>
+  </header>
+
+  <main id="view" class="wrapper" tabindex="-1"></main>
+
+  <footer>
+    <div class="wrapper cols">
+      <div><b>Sri Sai Teja General Stores</b><p>Everything your home needs, at your neighbourhood store.</p></div>
+      <div><b>Visit us</b><p id="shopHours"></p><p id="shopAddress"></p><p id="shopPhone"></p></div>
+      <div><b>Quick links</b><a href="#/orders">Track order</a><a href="#/list">Quick List</a><a href="#/wishlist">Saved items</a><a href="#/login/staff">Employee login</a></div>
+    </div>
+    <p class="wrapper fine">Demo website. Products and prices are samples, and data is stored only in this browser. Brand names belong to their owners.</p>
+  </footer>
+
+  <button id="floatbar" data-act="openCart" hidden></button>
+  <nav id="bottomnav" aria-label="Main"></nav>
+
+  <div id="scrim" data-act="closeCart" hidden></div>
+  <aside id="drawer" aria-label="Shopping cart" inert>
+    <div class="drawer-head"><h2>Your cart</h2><button data-act="closeCart" data-icon="x" aria-label="Close cart"></button></div>
+    <div id="drawerBody"></div>
+  </aside>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="receipt"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/staff.js"></script>
+</body>
+</html>
