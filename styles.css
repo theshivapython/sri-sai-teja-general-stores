@@ -121,7 +121,9 @@ section { margin-top: 36px; min-width: 0; }
 @media (hover: hover) { .card:hover { box-shadow: var(--shadow); } }
 .thumb { display: block; padding: 6px 18px; }
 .pack { display: block; width: 100%; height: auto; font-family: 'Plus Jakarta Sans', Arial, sans-serif; }
-img.pack { aspect-ratio: 120 / 124; object-fit: contain; }
+img.pack { aspect-ratio: 120 / 124; object-fit: contain; border-radius: 8px; }
+.stage small { text-align: center; margin-top: 12px; }
+.stage small a, .fine a { text-decoration: underline; }
 .title { font-weight: 600; line-height: 1.35; font-size: 14px; min-height: 2.7em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .size { font-size: 12.5px; color: var(--muted); margin: 3px 0 10px; }
 .buy { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: auto; flex-wrap: wrap; }

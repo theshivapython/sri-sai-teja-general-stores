@@ -77,7 +77,7 @@ const section = (title, body, href) => `<section><div class="head"><h2>${title}<
 const rail = list => `<div class="rail">${list.map(card).join('')}</div>`;
 const catTiles = () => `<div class="cats">${CATEGORIES.map(c => {
   const p = products().find(x => x.cat === c.id);
-  return `<a href="#/c/${c.id}" style="--c:${c.color}"><span>${pack(Object.assign({}, p, { shape: c.icon }))}</span><b>${catName(c)}</b></a>`;
+  return `<a href="#/c/${c.id}" style="--c:${c.color}"><span>${pack(Object.assign({}, p, { shape: c.icon }), true)}</span><b>${catName(c)}</b></a>`;
 }).join('')}</div>`;
 const kitItems = k => k.items.map(s => { const [n, z] = s.split('|'); return products().find(p => p.name === n && p.size === z); }).filter(p => p && p.stock > 0);
 
@@ -91,7 +91,7 @@ function home() {
     <div><p class="eyebrow">${SHOP.name}</p><h1>Your monthly ration, delivered home.</h1>
       <p>Groceries, soaps, shampoos, hair oils and daily needs from your trusted neighbourhood store.</p>
       <div class="row wrap"><a class="btn" href="#/categories">Shop now</a><a class="btn outline" href="#/list">Paste your shopping list</a></div></div>
-    <div class="shelf" aria-hidden="true">${hero.map(pack).join('')}</div>
+    <div class="shelf" aria-hidden="true">${hero.map(p => pack(p, true)).join('')}</div>
   </div>
   <ul class="perks">
     <li>${icon('truck')}<span><b>Free delivery</b>above ${money(SHOP.freeAbove)}</span></li>
@@ -154,7 +154,7 @@ function productPage(id) {
   const similar = all.filter(x => x.type === p.type && x.id !== p.id).concat(all.filter(x => x.cat === p.cat && x.type !== p.type)).slice(0, 10);
   return `<nav class="crumbs"><a href="#/">Home</a> / <a href="#/c/${c.id}">${c.name}</a> / <span>${esc(p.name)}</span></nav>
   <div class="product">
-    <div class="stage">${pack(p)}</div>
+    <div class="stage">${pack(p)}${PHOTOS[p.id] ? '<small>Photo may show a different pack size or variant. <a href="credits.html">Credits</a></small>' : ''}</div>
     <div>
       <p class="eyebrow">${esc(p.brand === 'Local' ? 'Store Pack' : p.brand)}</p><h1>${esc(p.name)}</h1>
       <p class="price"><b>${money(p.price)}</b>${p.mrp > p.price ? `<s>${money(p.mrp)}</s><span class="tagoff">${off(p)}% off</span>` : ''}</p>

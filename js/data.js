@@ -164,6 +164,33 @@ const BASE_PRODUCTS = ROWS.map((r, i) => ({
    Products without a photo show a drawn pack. images/photo-list.csv says which id is which product.
    Use only photos you took yourself or have permission to use. */
 const PHOTOS = {
+  p65: 'images/p65.jpg',
+  p69: 'images/p69.jpg',
+  p71: 'images/p71.jpg',
+  p72: 'images/p72.jpg',
+  p73: 'images/p73.jpg',
+  p75: 'images/p75.jpg',
+  p76: 'images/p76.jpg',
+  p77: 'images/p77.jpg',
+  p78: 'images/p78.jpg',
+  p80: 'images/p80.jpg',
+  p81: 'images/p81.jpg',
+  p83: 'images/p83.jpg',
+  p84: 'images/p84.jpg',
+  p85: 'images/p85.jpg',
+  p86: 'images/p86.jpg',
+  p87: 'images/p87.jpg',
+  p88: 'images/p88.jpg',
+  p91: 'images/p91.jpg',
+  p95: 'images/p95.jpg',
+  p105: 'images/p105.jpg',
+  p106: 'images/p106.jpg',
+  p107: 'images/p107.jpg',
+  p108: 'images/p108.jpg',
+  p109: 'images/p109.jpg',
+  p110: 'images/p110.jpg',
+  p111: 'images/p111.jpg',
+  p112: 'images/p112.jpg'
 };
 
 /* Ready-made kits: [product name + size] pairs resolved against the catalogue */

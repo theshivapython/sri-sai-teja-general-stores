@@ -46,8 +46,8 @@ const ICONS = {
 const icon = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 
 /* Product pack illustration drawn in SVG, so the site needs no image files */
-function pack(p) {
-  if (PHOTOS[p.id]) return `<img class="pack photo" src="${esc(PHOTOS[p.id])}" alt="${esc(p.brand + ' ' + p.name)}" loading="lazy" data-id="${p.id}">`;
+function pack(p, drawn) {
+  if (drawn !== true && PHOTOS[p.id]) return `<img class="pack photo" src="${esc(PHOTOS[p.id])}" alt="${esc(p.brand + ' ' + p.name)}" loading="lazy" data-id="${p.id}">`;
   const c = category(p.cat).color;
   let h = 0; for (const ch of p.brand) h = (h * 31 + ch.charCodeAt(0)) % 360;
   const body = `hsl(${h} 42% 46%)`;
